@@ -6,6 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, Lock, Mail } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import * as z from 'zod'
@@ -20,6 +21,8 @@ type LoginFormValues = z.infer<typeof loginSchema>
 export default function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const router = useRouter()
+
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -30,7 +33,28 @@ export default function LoginForm() {
 
   const onSubmit = async (values: LoginFormValues) => {
 		setIsSubmitting(true)
-		// login
+		try {
+      const request = await fetch('http://localhost:3000/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        // withCredentials: true, // axios style
+        body: JSON.stringify(values),
+      })
+
+      if (!request.ok) {
+        form.setError('email', { message: 'Credenciais inválidas' })
+        form.setError('password', { message: 'Credenciais inválidas' })
+        setIsSubmitting(false)
+        return
+      }
+
+      return router.replace('/profile')
+    } catch (error) {
+      console.log(error)
+    }
   }
 
   return (

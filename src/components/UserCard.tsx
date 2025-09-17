@@ -4,18 +4,33 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { LogOut, Mail, User } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
-export default function UserCard() {
-	const handleLogout = () => {
-    // logout
+type Props = {
+  user: any
+}
+
+export default function UserCard({ user }: Props) {
+  const router = useRouter()
+
+	const handleLogout = async () => {
+    await fetch('http://localhost:3000/logout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+    })
+
+    router.replace('/')
   }
 
-	const user = {
-    id: "1",
-    name: "John Doe",
-    email: "john.doe@example.com",
-    avatar: "https://i.pravatar.cc/150?img=1",
-  };
+	// const user = {
+  //   id: "1",
+  //   name: "John Doe",
+  //   email: "john.doe@example.com",
+  //   avatar: "https://i.pravatar.cc/150?img=1",
+  // };
 
   const getInitials = (name: string) => {
     return name
@@ -32,7 +47,7 @@ export default function UserCard() {
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <Avatar className="h-20 w-20">
-              <AvatarImage src={user.avatar} alt={user.name} />
+              <AvatarImage src="https://i.pravatar.cc/150?img=1" alt={user.name} />
               <AvatarFallback className="text-lg">
                 {getInitials(user.name)}
               </AvatarFallback>
